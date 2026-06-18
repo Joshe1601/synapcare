@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "SynapCare Dev",
+      "runtimeExecutable": "/Users/morillos161/Library/Application Support/JetBrains/WebStorm2025.1/node/versions/22.17.1/bin/node",
+      "runtimeArgs": ["node_modules/vite/bin/vite.js", "--port", "5173"],
+      "port": 5173,
+      "autoPort": false
+    }
+  ]
+}
