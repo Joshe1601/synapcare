@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "synapcare-data"
+resolve_s3 = true
+s3_prefix = "synapcare-data"
+region = "us-east-2"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "DBUsername=\"synapcare_admin\" VpcId=\"vpc-0134efc12f806b51f\" SubnetIds=\"subnet-048e915129ab609d5,subnet-0df12d086d44a4f15,subnet-0ac691d610aec676b\""
+image_repositories = []
+
+[default.global.parameters]
+region = "us-east-2"

@@ -96,11 +96,17 @@ export default function PrivacyPage() {
                   </div>
                   <Ico.ChevronDown width="14" height="14" style={{ color: 'var(--muted)', transform: open === i ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s', flexShrink: 0 }}/>
                 </button>
-                {open === i && (
-                  <div style={{ padding: '12px 0 14px 40px', fontSize: 13, lineHeight: 1.68, color: 'var(--ink-3)', borderBottom: '1px solid var(--line)' }}>
+                <div style={{
+                  maxHeight: open === i ? '480px' : '0',
+                  opacity:   open === i ? 1 : 0,
+                  overflow: 'hidden',
+                  transition: 'max-height 0.36s cubic-bezier(0.16,1,0.3,1), opacity 0.22s ease',
+                  borderBottom: open === i ? '1px solid var(--line)' : 'none',
+                }}>
+                  <div style={{ padding: '12px 0 14px 40px', fontSize: 13, lineHeight: 1.68, color: 'var(--ink-3)' }}>
                     {s.body}
                   </div>
-                )}
+                </div>
               </div>
             ))}
           </div>

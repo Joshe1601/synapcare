@@ -93,7 +93,9 @@ function ScoreRing({ score, size = 64 }) {
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--bg-2)" strokeWidth="5"/>
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth="5"
-          strokeDasharray={`${fill} ${circ}`} strokeLinecap="round"/>
+          strokeLinecap="round"
+          className="score-ring-fill"
+          style={{ '--ring-fill': fill, '--ring-circ': circ }}/>
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ fontFamily: 'var(--display)', fontSize: size === 64 ? 18 : 16, lineHeight: 1 }}>{score}</div>
@@ -104,9 +106,9 @@ function ScoreRing({ score, size = 64 }) {
 }
 
 /* ─── Professional card ──────────────────────────────────────── */
-function ProCard({ pro, selected, onSelect }) {
+function ProCard({ pro, selected, onSelect, className }) {
   return (
-    <div className={`match-card ${selected ? 'selected' : ''}`} onClick={() => onSelect(pro)}>
+    <div className={`match-card ${selected ? 'selected' : ''} ${className || ''}`} onClick={() => onSelect(pro)}>
       <div className="match-card-top">
         <ScoreRing score={pro.score} size={64}/>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -157,7 +159,7 @@ function DetailPanel({ pro }) {
   );
 
   if (confirmed) return (
-    <div className="card" style={{ textAlign: 'center', padding: 36 }}>
+    <div className="card anim-scale" style={{ textAlign: 'center', padding: 36 }}>
       <div style={{ width: 68, height: 68, borderRadius: '50%', background: 'var(--mint-soft)', color: 'var(--mint)', display: 'grid', placeItems: 'center', margin: '0 auto 18px' }}>
         <Ico.Check width="28" height="28"/>
       </div>
@@ -288,7 +290,7 @@ export default function MatchingPage() {
 
       <div className="matching-layout">
         {/* Filters */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }} className="anim-fade-up d1">
           <div className="card">
             <div className="rag-card-label" style={{ marginBottom: 10 }}>Especialidad</div>
             {SPECIALTIES.map(sp => (
@@ -328,13 +330,14 @@ export default function MatchingPage() {
 
         {/* Results */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {PROFESSIONALS.map(pro => (
-            <ProCard key={pro.id} pro={pro} selected={selected?.id === pro.id} onSelect={setSelected}/>
+          {PROFESSIONALS.map((pro, idx) => (
+            <ProCard key={pro.id} pro={pro} selected={selected?.id === pro.id} onSelect={setSelected}
+              className={`anim-fade-up d${idx + 2}`}/>
           ))}
         </div>
 
-        {/* Detail panel */}
-        <div style={{ position: 'sticky', top: 0 }}>
+        {/* Detail panel — key triggers slide-in whenever selection changes */}
+        <div key={selected?.id ?? 'empty'} className="anim-slide-r" style={{ position: 'sticky', top: 0 }}>
           <DetailPanel pro={selected}/>
         </div>
       </div>

@@ -831,7 +831,7 @@ ul, ol { list-style: none; }
   color: var(--ink-3);
   font-size: 13.5px;
   margin-bottom: 26px;
-  max-width: 50ch;
+  max-width: 80ch;
   line-height: 1.55;
 }
 
@@ -1421,6 +1421,161 @@ ul, ol { list-style: none; }
   box-shadow: 0 0 0 3px var(--card);
 }
 
+/* ================================================================
+   Motion — keyframes & utilities
+   ================================================================ */
+
+@keyframes sc-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes sc-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes sc-slide-right {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes sc-slide-up-sm {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes sc-scale-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes sc-ring-fill {
+  from { stroke-dasharray: 0 10000; }
+  to   { stroke-dasharray: var(--ring-fill) var(--ring-circ); }
+}
+
+/* Page-level transition — applied via key remount in AppShell */
+.page-enter {
+  animation: sc-fade-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Utility animation classes */
+.anim-fade-up { animation: sc-fade-up     0.34s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.anim-fade-in { animation: sc-fade-in     0.22s ease both; }
+.anim-slide-r { animation: sc-slide-right 0.34s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.anim-scale   { animation: sc-scale-in    0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Stagger delay helpers */
+.d1 { animation-delay: 0.04s; }
+.d2 { animation-delay: 0.09s; }
+.d3 { animation-delay: 0.15s; }
+.d4 { animation-delay: 0.21s; }
+.d5 { animation-delay: 0.28s; }
+.d6 { animation-delay: 0.35s; }
+.d7 { animation-delay: 0.42s; }
+.d8 { animation-delay: 0.50s; }
+
+/* Score ring fill animation */
+.score-ring-fill {
+  stroke-dasharray: 0 10000;
+  animation: sc-ring-fill 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.20s forwards;
+}
+
+/* Chat bubble entrance */
+.bubble {
+  animation: sc-slide-up-sm 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.bubble.user {
+  animation-name: sc-scale-in;
+  animation-duration: 0.18s;
+}
+
+/* ================================================================
+   Motion — enhanced transitions (override / supplement above)
+   ================================================================ */
+
+/* Buttons — richer micro-interaction */
+.btn {
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease,
+              box-shadow 0.14s ease, filter 0.14s ease, transform 0.10s ease;
+}
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+.btn.accent:active:not(:disabled) { filter: brightness(0.88); }
+.btn.ghost:active:not(:disabled) { transform: scale(0.96); }
+
+/* Cards — lift on hover */
+.card {
+  transition: border-color 0.18s ease, box-shadow 0.20s ease;
+}
+.stat-tile {
+  transition: border-color 0.18s ease, box-shadow 0.22s ease,
+              transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.stat-tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+.match-card {
+  transition: border-color 0.20s ease, box-shadow 0.22s ease,
+              background 0.18s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.match-card:hover    { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.match-card.selected { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+/* Nav items */
+.nav-item {
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.nav-item:active { transform: scale(0.97); transition: transform 0.08s ease; }
+
+/* Filter tabs */
+.filter-tab {
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+/* Slots */
+.slot-cell {
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+/* History rows */
+.history-row {
+  transition: background 0.15s ease;
+}
+
+/* Role switch pills */
+.role-switch button {
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+/* Video controls */
+.vc-btn {
+  transition: background 0.14s ease, filter 0.14s ease, transform 0.10s ease;
+}
+.vc-btn:active { transform: scale(0.92); }
+
+/* User rows */
+.user-row {
+  transition: border-color 0.16s ease, box-shadow 0.18s ease, background 0.16s ease;
+}
+
+/* Topbar buttons */
+.topbar-btn {
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+/* Tags */
+.tag { transition: background 0.14s ease, color 0.14s ease; }
+
+/* Chip */
+.chip { transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease; }
+
+/* Spec cards */
+.spec-card { transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease; }
+
+/* Review block hover */
+.review-block { transition: background 0.14s ease; }
+
+/* Role card hover */
+.role-card {
+  transition: border-color 0.18s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.22s ease;
+}
+
 /* ── Review blocks ───────────────────────────────────────────── */
 .review-block { padding: 14px 0; border-bottom: 1px solid var(--line); }
 .review-block:last-child { border-bottom: 0; }
@@ -1435,3 +1590,62 @@ ul, ol { list-style: none; }
 }
 .review-h .ra { font-size: 12px; color: var(--accent); font-weight: 500; cursor: pointer; }
 .review-h .ra:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Auth step / phase transitions ──────────────────────────── */
+@keyframes sc-step-fwd {
+  from { opacity: 0; transform: translateX(22px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes sc-step-back {
+  from { opacity: 0; transform: translateX(-22px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes sc-phase-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+.step-fwd  { animation: sc-step-fwd  0.24s cubic-bezier(0.16,1,0.3,1) both; }
+.step-back { animation: sc-step-back 0.24s cubic-bezier(0.16,1,0.3,1) both; }
+.phase-in  { animation: sc-phase-in  0.30s cubic-bezier(0.16,1,0.3,1) both; }
+
+/* OTP verify banner */
+.otp-banner {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 13px 16px;
+  background: var(--amber-soft);
+  border: 1px solid var(--amber);
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+.otp-banner-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--amber); color: white;
+  display: grid; place-items: center; flex-shrink: 0;
+  font-size: 13px; font-weight: 700;
+}
+.otp-banner-title { font-size: 13px; font-weight: 600; color: var(--amber-ink); margin-bottom: 2px; }
+.otp-banner-sub   { font-size: 12px; color: var(--amber-ink); line-height: 1.45; opacity: 0.85; }
+
+/* Exists-error box */
+.exists-box {
+  border: 1px solid var(--amber);
+  background: var(--amber-soft);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+.exists-box-title { font-size: 13.5px; font-weight: 600; color: var(--amber-ink); margin-bottom: 4px; }
+.exists-box-sub   { font-size: 12.5px; color: var(--amber-ink); margin-bottom: 12px; line-height: 1.45; }
+.exists-box-btns  { display: flex; gap: 8px; }
+
+/* Pay method selector */
+.pay-methods { display: flex; gap: 8px; margin-bottom: 16px; }
+.pay-method {
+  flex: 1; padding: 10px 8px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: var(--card);
+  cursor: pointer; text-align: center; font-size: 12.5px; font-weight: 500;
+  transition: border-color 0.14s, background 0.14s;
+}
+.pay-method:hover { background: var(--bg-2); }
+.pay-method.on { border-color: var(--ink); background: var(--ink); color: var(--card); }
+.pay-method .pm-icon { font-size: 20px; display: block; margin-bottom: 4px; }

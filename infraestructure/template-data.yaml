@@ -1,46 +1,50 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: SynapCare - Capa de datos (Aurora Serverless v2 + DynamoDB)
+Description: SynapCare - Capa de datos (RDS PostgreSQL + DynamoDB)
 
-# ============================================================
-# PARÁMETROS
-# ============================================================
 Parameters:
 
   DBUsername:
     Type: String
     Default: synapcare_admin
-    Description: Usuario administrador de Aurora
+    Description: Usuario administrador de PostgreSQL
 
   DBPassword:
     Type: String
     NoEcho: true
     MinLength: 8
-    Description: Contraseña del administrador (min 8 caracteres)
+    Description: Contrasena del administrador (min 8 caracteres)
 
   VpcId:
-    Type: AWS::EC2::VPC::Id
+    Type: String
     Default: vpc-0134efc12f806b51f
     Description: VPC por defecto us-east-2
 
-  SubnetIds:
-    Type: List<AWS::EC2::Subnet::Id>
-    Default: subnet-048e915129ab609d5,subnet-0df12d086d44a4f15,subnet-0ac691d610aec676b
-    Description: Subnets de disponibilidad us-east-2
+  Subnet1:
+    Type: String
+    Default: subnet-048e915129ab609d5
+    Description: Subnet AZ-a us-east-2
 
-# ============================================================
-# RECURSOS
-# ============================================================
+  Subnet2:
+    Type: String
+    Default: subnet-0df12d086d44a4f15
+    Description: Subnet AZ-b us-east-2
+
+  Subnet3:
+    Type: String
+    Default: subnet-0ac691d610aec676b
+    Description: Subnet AZ-c us-east-2
+
 Resources:
 
   # ------------------------------------------------------------
-  # SEGURIDAD — Security Groups para Aurora y Lambdas
+  # SEGURIDAD
   # ------------------------------------------------------------
 
   LambdaSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: SynapCare Lambdas - acceso saliente a Aurora
+      GroupDescription: SynapCare Lambdas - acceso saliente a RDS
       VpcId: !Ref VpcId
       SecurityGroupEgress:
         - IpProtocol: -1
@@ -51,10 +55,10 @@ Resources:
         - Key: Stack
           Value: data
 
-  AuroraSecurityGroup:
+  DBSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: SynapCare Aurora - solo acceso desde Lambdas
+      GroupDescription: SynapCare RDS - solo acceso desde Lambdas
       VpcId: !Ref VpcId
       SecurityGroupIngress:
         - IpProtocol: tcp
@@ -68,57 +72,51 @@ Resources:
           Value: data
 
   # ------------------------------------------------------------
-  # AURORA SERVERLESS v2 — PostgreSQL
+  # RDS POSTGRESQL (instancia normal, no Aurora)
+  # Cifrado habilitado, db.t4g.micro elegible para Free Tier
   # ------------------------------------------------------------
 
-  AuroraSubnetGroup:
+  DBSubnetGroup:
     Type: AWS::RDS::DBSubnetGroup
     Properties:
-      DBSubnetGroupDescription: Subnets para SynapCare Aurora
-      SubnetIds: !Ref SubnetIds
+      DBSubnetGroupDescription: Subnets para SynapCare RDS
+      SubnetIds:
+        - !Ref Subnet1
+        - !Ref Subnet2
+        - !Ref Subnet3
       Tags:
         - Key: Project
           Value: SynapCare
 
-  AuroraCluster:
-    Type: AWS::RDS::DBCluster
+  DBInstance:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete
     Properties:
-      DBClusterIdentifier: synapcare-cluster
-      Engine: aurora-postgresql
-      EngineVersion: '15.4'
-      DatabaseName: synapcare_db
+      DBInstanceIdentifier: synapcare-db
+      Engine: postgres
+      EngineVersion: '16.9'
+      DBInstanceClass: db.t4g.micro
+      AllocatedStorage: '20'
+      StorageType: gp3
+      DBName: synapcare_db
       MasterUsername: !Ref DBUsername
       MasterUserPassword: !Ref DBPassword
-      DBSubnetGroupName: !Ref AuroraSubnetGroup
-      VpcSecurityGroupIds:
-        - !Ref AuroraSecurityGroup
-      ServerlessV2ScalingConfiguration:
-        MinCapacity: 0.5   # Mínimo posible — reduce costo en reposo
-        MaxCapacity: 2     # Suficiente para prototipo de tesis
+      DBSubnetGroupName: !Ref DBSubnetGroup
+      VPCSecurityGroups:
+        - !Ref DBSecurityGroup
       StorageEncrypted: true
-      DeletionProtection: false  # false para facilitar limpieza post-tesis
-      BackupRetentionPeriod: 1
-      Tags:
-        - Key: Project
-          Value: SynapCare
-
-  AuroraInstance:
-    Type: AWS::RDS::DBInstance
-    Properties:
-      DBInstanceClass: db.serverless
-      Engine: aurora-postgresql
-      DBClusterIdentifier: !Ref AuroraCluster
       PubliclyAccessible: false
+      MultiAZ: false
+      BackupRetentionPeriod: 1
+      DeletionProtection: false
       Tags:
         - Key: Project
           Value: SynapCare
 
   # ------------------------------------------------------------
-  # DYNAMODB — Tres tablas en modo On-Demand
+  # DYNAMODB — sin cambios respecto a la version anterior
   # ------------------------------------------------------------
 
-  # Tabla: sesiones de usuario activas
-  # TTL habilitado
   SessionsTable:
     Type: AWS::DynamoDB::Table
     Properties:
@@ -140,8 +138,6 @@ Resources:
         - Key: Project
           Value: SynapCare
 
-  # Tabla: disponibilidad en tiempo real del profesional
-  # SK "fecha" permite queries eficientes por rango de fechas
   RealTimeAvailabilityTable:
     Type: AWS::DynamoDB::Table
     Properties:
@@ -164,8 +160,6 @@ Resources:
         - Key: Project
           Value: SynapCare
 
-  # Tabla: cola de emparejamiento paciente-profesional
-  # Almacena embedding temporalmente antes de enviarlo a Qdrant
   MatchingQueueTable:
     Type: AWS::DynamoDB::Table
     Properties:
@@ -184,33 +178,28 @@ Resources:
         - Key: Project
           Value: SynapCare
 
-# ============================================================
-# OUTPUTS
-# Exportados para ser importados por template-app.yaml
-# via Fn::ImportValue en las Lambdas
-# ============================================================
 Outputs:
 
-  AuroraEndpoint:
-    Description: Endpoint del cluster Aurora (usar en Secrets Manager)
-    Value: !GetAtt AuroraCluster.Endpoint.Address
+  DBEndpoint:
+    Description: Endpoint de la instancia RDS (usar en Secrets Manager)
+    Value: !GetAtt DBInstance.Endpoint.Address
     Export:
-      Name: SynapCare-AuroraEndpoint
+      Name: SynapCare-DBEndpoint
 
-  AuroraPort:
-    Description: Puerto de Aurora
-    Value: !GetAtt AuroraCluster.Endpoint.Port
+  DBPort:
+    Description: Puerto de PostgreSQL
+    Value: !GetAtt DBInstance.Endpoint.Port
     Export:
-      Name: SynapCare-AuroraPort
+      Name: SynapCare-DBPort
 
-  AuroraDatabase:
+  DBName:
     Description: Nombre de la base de datos
     Value: synapcare_db
     Export:
-      Name: SynapCare-AuroraDatabase
+      Name: SynapCare-DBName
 
   LambdaSecurityGroupId:
-    Description: Security Group ID para asignar a las Lambdas en template-app.yaml
+    Description: Security Group ID para las Lambdas en template-app.yaml
     Value: !Ref LambdaSecurityGroup
     Export:
       Name: SynapCare-LambdaSecurityGroupId
@@ -223,7 +212,7 @@ Outputs:
 
   SubnetIds:
     Description: Subnet IDs para usar en template-app.yaml
-    Value: !Join [',', !Ref SubnetIds]
+    Value: !Join [',', [!Ref Subnet1, !Ref Subnet2, !Ref Subnet3]]
     Export:
       Name: SynapCare-SubnetIds
 

@@ -238,6 +238,11 @@ export default function VideoPage() {
               <h1>Videoconsulta <em>segura</em><br/>y en tiempo real.</h1>
               <p className="sub">Comunicación cifrada punto a punto con bitrate adaptativo. Notas clínicas integradas, chat de sesión y telemetría WebRTC en tiempo real.</p>
             </div>
+            <div className="module-head-right">
+              <button className="btn" onClick={() => navigate('/app/video')}>
+                <Ico.Back width="14" height="14"/> Mis sesiones
+              </button>
+            </div>
           </div>
           <PreCall onStart={() => setState('call')}/>
         </>
@@ -257,8 +262,8 @@ export default function VideoPage() {
             La sesión fue guardada en tu historial clínico. Las notas de la profesional estarán disponibles en 24h.
           </div>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
-            <button className="btn" onClick={() => setState('pre')}>
-              <Ico.Refresh width="13" height="13"/> Nueva sesión
+            <button className="btn" onClick={() => navigate('/app/video')}>
+              <Ico.Back width="13" height="13"/> Mis sesiones
             </button>
             <button className="btn primary" onClick={() => navigate('/app/history')}>
               Ver en historial <Ico.Arrow className="arrow" width="13" height="13"/>

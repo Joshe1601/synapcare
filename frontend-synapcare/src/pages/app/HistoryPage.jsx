@@ -61,9 +61,9 @@ const SESSIONS = [
 ];
 
 /* ─── Session card in timeline ───────────────────────────────── */
-function SessionCard({ session, selected, onClick }) {
+function SessionCard({ session, selected, onClick, className }) {
   return (
-    <div className={`history-row ${selected ? 'selected' : ''}`} onClick={onClick}>
+    <div className={`history-row ${selected ? 'selected' : ''} ${className || ''}`} onClick={onClick}>
       <div className="history-timeline-dot"
         style={{ background: session.type === 'virtual' ? 'var(--lavender)' : 'var(--mint)' }}/>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -243,15 +243,18 @@ export default function HistoryPage() {
             <div style={{ position: 'relative' }}>
               {/* Vertical line */}
               <div style={{ position: 'absolute', left: 27, top: 18, bottom: 18, width: 1, background: 'var(--line)', zIndex: 0 }}/>
-              {SESSIONS.map(s => (
-                <SessionCard key={s.id} session={s} selected={selected?.id === s.id} onClick={() => setSelected(s)}/>
+              {SESSIONS.map((s, idx) => (
+                <SessionCard key={s.id} session={s} selected={selected?.id === s.id} onClick={() => setSelected(s)}
+                  className={`anim-fade-up d${idx + 1}`}/>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Detail */}
-        <SessionDetail session={selected}/>
+        {/* Detail — key triggers slide-in on session change */}
+        <div key={selected?.id ?? 'none'} className="anim-slide-r">
+          <SessionDetail session={selected}/>
+        </div>
       </div>
     </div>
   );
